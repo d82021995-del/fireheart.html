@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ты справишься!</title>
+<style>
+  body { margin: 0; background: #0b0b0c; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: hidden; font-family: 'Segoe UI', Arial, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+  .wrapper { display: flex; justify-content: center; align-items: center; position: relative; z-index: 2; }
+  .heart { display: flex; flex-direction: column; align-items: center; animation: pulse 2.2s infinite ease-in-out; }
+  .row { display: flex; justify-content: center; align-items: center; gap: 10px; line-height: 1.5; white-space: nowrap; }
+  .lobe { display: flex; justify-content: center; gap: 10px; }
+  .word { opacity: 0; transform: translateY(6px); animation: fadeIn 1s ease forwards; transition: color 0.35s, text-shadow 0.35s, opacity 0.6s, filter 0.5s, transform 0.5s; display: inline-block; }
+  .word.heat1 { color: #ff8500 !important; text-shadow: 0 0 5px #ff5400; }
+  .word.heat2 { color: #ffb703 !important; text-shadow: 0 0 8px #ff6d00, 0 0 16px #ff0000; }
+  .word.heat3 { color: #fff3b0 !important; text-shadow: 0 0 10px #ffaa00, 0 0 22px #ff3c00, 0 0 32px #ff0000; }
+  .word.burnt { opacity: 0 !important; filter: blur(5px); transform: translateY(-10px) scale(0.75) !important; }
+  .word.phoenix { opacity: 1 !important; color: #fff3b0 !important; text-shadow: 0 0 10px #ffaa00, 0 0 24px #ff4800, 0 0 36px #ff0000; }
+  .c1 { color: #ff4d6d; font-size: 11px; font-weight: bold; }
+  .c2 { color: #ff758f; font-size: 12px; }
+  .c3 { color: #ff8fa3; font-size: 10.5px; font-style: italic; }
+  .c4 { color: #e01e37; font-size: 12.5px; font-weight: bold; }
+  .c5 { color: #ffccd5; font-size: 11px; }
+  @keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+  @keyframes auraPulse { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+  #c { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+  #aura { position: fixed; inset: 0; pointer-events: none; z-index: 4; opacity: 0; transition: opacity 1.2s ease; box-shadow: inset 0 0 90px 25px rgba(255, 183, 3, 0.35), inset 0 0 180px 50px rgba(255, 84, 0, 0.25); }
+  #aura.active { opacity: 1; animation: auraPulse 3s infinite ease-in-out; }
+</style>
+</head>
+<body>
+<div id="aura"></div>
+<canvas id="c"></canvas>
+<div class="wrapper" id="w"><div class="heart" id="ht"></div></div>
+<script>
+  const ph = ["Ты справишься","Ты молодец","Я в тебя верю","Всё получится","Ты умница","Я рядом","Горжусь тобой","Ты сильный человек","Не сдавайся","Всё выйдет","Ты заслуживаешь лучшего","Всё будет хорошо","Ты чудо","Шаг за шагом","Я с тобой","Сил тебе"];
+  const sh = ["170-120","245-90","300-60","340-35","365-15","760-0","730-0","690-0","640-0","580-0","520-0","450-0","380-0","310-0","240-0","170-0","110-0","65-0"];
+  const ht = document.getElementById("ht"), w = document.getElementById("w"), aura = document.getElementById("aura"), st = ["c1","c2","c3","c4","c5"];
+  let dl = 0, rl = document.createElement("span");
+  rl.style.cssText = "visibility:hidden;position:absolute;white-space:nowrap";
+  document.body.appendChild(rl);
+  function fill(tw) {
+    let out = "", cw = 0, at = 0;
+    while (cw < tw && at < 40) {
+      at++;
+      let t = ph[Math.floor(Math.random()*ph.length)], cl = st[Math.floor(Math.random()*st.length)];
+      rl.className = cl; rl.textContent = t;
+      let ww = rl.offsetWidth + 10;
+      if (cw + ww > tw + 12) continue;
+      dl += 0.03;
+      out += '<span class="word '+cl+'" style="animation-delay:'+dl.toFixed(2)+'s">'+t+'</span>';
+      cw += ww; at = 0;
+    }
+    return out;
+  }
+  sh.forEach(l => {
+    let p = l.split("-"), wd = +p[0], gp = +p[1], r = document.createElement("div");
+    r.className = "row";
+    r.innerHTML = gp > 0 ? '<div class="lobe">'+fill(wd)+'</div><span style="display:inline-block;width:'+gp+'px"></span><div class="lobe">'+fill(wd)+'</div>' : fill(wd);
+    ht.appendChild(r);
+  });
+  document.body.removeChild(rl);
+  function fit() {
+    w.style.transform = "scale(1)";
+    let s = Math.min((window.innerWidth*0.92)/ht.scrollWidth, (window.innerHeight*0.90)/ht.scrollHeight, 1.3);
+    w.style.transform = "scale("+s+")";
+  }
+  window.addEventListener("resize", fit); fit();
+  const cv = document.getElementById("c"), cx = cv.getContext("2d"), words = Array.from(document.querySelectorAll(".word"));
+  let pts = [], state = "idle", taps = 0;
+  function rsz() { cv.width = window.innerWidth; cv.height = window.innerHeight; }
+  window.addEventListener("resize", rsz); rsz();
+  function addP(x, y, tp) {
+    let p = {x, y, tp, lf: 1};
+    if (tp == "fl") { p.vx = (Math.random()-0.5)*1.8; p.vy = -Math.random()*3.2-1.2; p.sz = Math.random()*11+5; p.dc = Math.random()*0.024+0.016; }
+    else if (tp == "as") { p.vx = (Math.random()-0.5)*2.5; p.vy = Math.random()*2+0.5; p.sz = Math.random()*4+1.5; p.dc = Math.random()*0.01+0.005; }
+    else { let a = Math.random()*6.28, s = Math.random()*8+2.5; p.vx = Math.cos(a)*s; p.vy = Math.sin(a)*s-1.5; p.sz = Math.random()*16+6; p.dc = Math.random()*0.018+0.01; }
+    pts.push(p);
+  }
+  function pos() {
+    let r = words[Math.floor(Math.random()*words.length)].getBoundingClientRect();
+    return {x: r.left + Math.random()*r.width, y: r.top + Math.random()*r.height};
+  }
+  document.addEventListener("pointerdown", () => {
+    taps++;
+    if (taps <= 6) {
+      state = "heating";
+      let cls = taps <= 2 ? "heat1" : (taps <= 4 ? "heat2" : "heat3");
+      words.forEach(x => {
+        if (Math.random() < taps / 4) { x.classList.remove("heat1","heat2","heat3"); x.classList.add(cls); }
+      });
+      for (let i=0; i<15 + taps*8; i++) { let p = pos(); addP(p.x, p.y, "fl"); }
+    } else if (taps == 7) {
+      state = "burnt";
+      words.forEach(x => {
+        x.classList.remove("heat1","heat2","heat3"); x.classList.add("burnt");
+        let r = x.getBoundingClientRect();
+        for (let j=0; j<3; j++) addP(r.left+r.width/2, r.top+r.height/2, "as");
+      });
+    } else if (taps == 8) {
+      state = "phoenix";
+      aura.classList.add("active");
+      words.forEach(x => {
+        x.classList.remove("burnt"); x.classList.add("phoenix"); x.style.opacity = "1";
+        let r = x.getBoundingClientRect();
+        addP(r.left+r.width/2, r.top+r.height/2, "ph");
+        addP(r.left+r.width/2, r.top+r.height/2, "ph");
+      });
+    } else {
+      for (let i=0; i<45; i++) { let p = pos(); addP(p.x, p.y, "fl"); }
+    }
+  });
+  function loop() {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    if (state == "heating") for (let i=0; i<taps*4; i++) { let p = pos(); addP(p.x, p.y, "fl"); }
+    if (state == "phoenix") for (let i=0; i<22; i++) { let p = pos(); addP(p.x, p.y, "fl"); }
+    for (let i=pts.length-1; i>=0; i--) {
+      let p = pts[i]; p.x += p.vx; p.y += p.vy; p.lf -= p.dc;
+      if (p.tp != "as") p.sz *= 0.96;
+      cx.save(); cx.globalAlpha = Math.max(0, p.lf);
+      if (p.tp != "as") {
+        let g = cx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.sz);
+        g.addColorStop(0, "#fff7ae"); g.addColorStop(0.35, "#ff8800"); g.addColorStop(0.75, "#e61900"); g.addColorStop(1, "rgba(255,0,0,0)");
+        cx.fillStyle = g; cx.beginPath(); cx.arc(p.x, p.y, p.sz, 0, 6.28); cx.fill();
+      } else { cx.fillStyle = "#6e6e73"; cx.fillRect(p.x, p.y, p.sz, p.sz); }
+      cx.restore();
+      if (p.lf <= 0) pts.splice(i, 1);
+    }
+    requestAnimationFrame(loop);
+  }
+  loop();
+</script>
+</body>
+</html>
